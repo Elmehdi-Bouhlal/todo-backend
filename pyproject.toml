@@ -1,0 +1,16 @@
+[project]
+name = "learn-django"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.3",
+    "django-cors-headers>=4.9.0",
+    "django-environ>=0.14.0",
+    "graphql-core>=3.3.2",
+    "gunicorn>=27.0.1",
+    "strawberry-graphql>=0.341.2",
+    "strawberry-graphql-django>=0.96.3",
+]
+
+[project.scripts]
+dev = "app.main:main"
