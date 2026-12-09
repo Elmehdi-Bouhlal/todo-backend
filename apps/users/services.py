@@ -19,6 +19,7 @@ def update_user_profile(
 
 def register_user_profile(
         *,
+        request,
         username: str,
         email: str,
         password: str,
@@ -39,7 +40,17 @@ def register_user_profile(
     user.set_password(password)
     user.save()
 
-    return user
+    authenticated_user = authenticate(
+        request,
+        username=user.username,
+        password=password,
+    )
+    if authenticated_user is None:
+        raise ValidationError("Unable to log in after registration.")
+
+    login(request, authenticated_user)
+
+    return authenticated_user
 
 
 def login_user(

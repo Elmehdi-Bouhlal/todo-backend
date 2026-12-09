@@ -26,9 +26,11 @@ class UserMutation:
     @strawberry_django.mutation
     def register(
             self,
+            info: strawberry.Info,
             input_rg: RegistrationInput
     ) -> UserType:
         return register_user_profile(
+            request=info.context.request,
             username=input_rg.username,
             email=input_rg.email,
             password=input_rg.password
