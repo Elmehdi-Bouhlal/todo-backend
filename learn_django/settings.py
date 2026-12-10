@@ -135,6 +135,8 @@ HEADLESS_FRONTEND_URLS = {
         f"{env.str('FRONT_END')}/auth/callback",
 }
 
+FORCE_SCRIPT_NAME = env("BACKEND_PREFIX") or None
+
 # Internationalization
 LANGUAGE_CODE = "en-us"
 
