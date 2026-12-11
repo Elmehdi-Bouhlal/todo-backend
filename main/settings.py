@@ -45,6 +45,9 @@ INSTALLED_APPS = [
     # Local applications
     "apps.users.apps.UsersConfig",
     "apps.tasks.apps.TasksConfig",
+    "apps.lists.apps.ListsConfig",
+    "apps.subtasks.apps.SubtasksConfig",
+    "apps.tags.apps.TagsConfig",
 
     # Third-party
     "strawberry_django",
