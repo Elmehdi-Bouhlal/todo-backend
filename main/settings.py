@@ -80,9 +80,9 @@ MIDDLEWARE = [
 # URLS & APPLICATION
 # ============================================================
 
-ROOT_URLCONF = "learn_django.urls"
+ROOT_URLCONF = "main.urls"
 
-WSGI_APPLICATION = "learn_django.wsgi.application"
+WSGI_APPLICATION = "main.wsgi.application"
 
 FORCE_SCRIPT_NAME = env("BACKEND_PREFIX") or None
 
@@ -313,7 +313,7 @@ CORS_ALLOW_CREDENTIALS = True
 # CSRF
 # ============================================================
 
-CSRF_FAILURE_VIEW = "learn_django.views.csrf_failure"
+CSRF_FAILURE_VIEW = "main.views.csrf_failure"
 
 CSRF_TRUSTED_ORIGINS = env.list(
     "CSRF_TRUSTED_ORIGINS",

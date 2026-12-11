@@ -40,4 +40,4 @@ CMD ["gunicorn", \
      "--workers", "2", \
      "--access-logfile", "-", \
      "--error-logfile", "-", \
-     "learn_django.wsgi:application"]
+     "main.wsgi:application"]
