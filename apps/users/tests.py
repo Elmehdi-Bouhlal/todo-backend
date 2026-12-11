@@ -1,3 +1,4 @@
+
 import re
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
@@ -51,13 +52,19 @@ class RegistrationTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertTrue(len(mail.outbox) > 0)
 
+        # Unverified users cannot access protected tasks.
         response = self.client.post(
             "/graphql/",
-            data={"query": "{ me { username } }"},
+            data={"query": "{ myTasks { id } }"},
             content_type="application/json",
         )
 
         self.assertIn("errors", response.json())
+
+        self.assertEqual(
+            response.json()["errors"][0]["message"],
+            "User is not authenticated.",
+        )
 
     def test_email_verification_authenticates_user(self):
         response = self.client.post(
@@ -74,6 +81,7 @@ class RegistrationTests(TestCase):
             response.status_code, 401, response.content
         )
 
+        # Extract the verification code from the email.
         match = re.search(
             r"\b[A-Z0-9]{4}-[A-Z0-9]{4}\b",
             mail.outbox[-1].body,
@@ -96,22 +104,29 @@ class RegistrationTests(TestCase):
         )
 
         self.assertTrue(email_address.verified)
-        self.assertIn("_auth_user_id", self.client.session)
 
+        self.assertEqual(
+            self.client.session.get("_auth_user_id"),
+            str(email_address.user_id),
+        )
+
+        # GraphQL recognizes the authenticated Django session.
         response = self.client.post(
             "/graphql/",
-            data={"query": "{ me { username } }"},
+            data={"query": "{ myTasks { id } }"},
             content_type="application/json",
         )
 
+        self.assertNotIn("errors", response.json())
+
         self.assertEqual(
-            response.json()["data"]["me"]["username"],
-            "bob",
+            response.json()["data"]["myTasks"],
+            [],
         )
 
 
 # ============================================================
-# AUTHENTICATION TESTS
+# TRADITIONAL AUTHENTICATION TESTS
 # ============================================================
 
 @override_settings(ACCOUNT_RATE_LIMITS=False)
@@ -147,11 +162,17 @@ class AuthenticationTests(TestCase):
             response.status_code, 200, response.content
         )
 
-        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(
+            self.client.session.get("_auth_user_id"),
+            str(self.user.pk),
+        )
 
         self.client.delete(f"{AUTH_URL}/session")
 
-        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
 
     def test_unverified_user_cannot_login(self):
         self.email_address.verified = False
@@ -170,7 +191,10 @@ class AuthenticationTests(TestCase):
             response.status_code, 401, response.content
         )
 
-        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
 
     def test_duplicate_email_registration(self):
         response = self.client.post(
@@ -189,6 +213,7 @@ class AuthenticationTests(TestCase):
             response.content,
         )
 
+        # Case-insensitive email uniqueness.
         self.assertEqual(
             User.objects.filter(
                 email__iexact=self.user.email
@@ -197,8 +222,13 @@ class AuthenticationTests(TestCase):
         )
 
         self.assertEqual(User.objects.count(), 1)
-        self.assertNotIn("_auth_user_id", self.client.session)
 
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+        # Existing credentials must remain unchanged.
         self.user.refresh_from_db()
 
         self.assertTrue(
@@ -208,6 +238,10 @@ class AuthenticationTests(TestCase):
         self.email_address.refresh_from_db()
         self.assertTrue(self.email_address.verified)
 
+
+# ============================================================
+# GOOGLE AUTHENTICATION TESTS
+# ============================================================
 
 @override_settings(ACCOUNT_RATE_LIMITS=False)
 class GoogleAuthenticationTests(TestCase):
@@ -304,16 +338,19 @@ class GoogleAuthenticationTests(TestCase):
         email = "google-user@gmail.com"
 
         self.google_login(email)
+
         user = User.objects.get(email=email)
 
         self.client.delete(f"{AUTH_URL}/session")
 
         self.assertNotIn(
-            "_auth_user_id", self.client.session
+            "_auth_user_id",
+            self.client.session,
         )
 
         self.google_login(email)
 
+        # No duplicate accounts.
         self.assertEqual(User.objects.count(), 1)
         self.assertEqual(SocialAccount.objects.count(), 1)
 
@@ -349,11 +386,13 @@ class GoogleAuthenticationTests(TestCase):
 
         # No automatic authentication.
         self.assertNotIn(
-            "_auth_user_id", self.client.session
+            "_auth_user_id",
+            self.client.session,
         )
 
         # Existing credentials remain unchanged.
         user.refresh_from_db()
+
         self.assertTrue(user.check_password(password))
         self.assertEqual(user.email, email)
 

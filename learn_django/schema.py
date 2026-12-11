@@ -2,11 +2,10 @@ import strawberry
 
 from apps.tasks.graphql.mutations import TaskMutations
 from apps.tasks.graphql.queries import TaskQueries
-from apps.users.graphql.queries import UserQueries
 
 
 @strawberry.type
-class Query(TaskQueries, UserQueries):
+class Query(TaskQueries):
     pass
 
 
