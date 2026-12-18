@@ -1,6 +1,7 @@
 import strawberry_django
 from strawberry import auto
 
+from apps.tags.CraftQL.type import TagType
 from apps.tasks.models import Task
 
 
@@ -12,6 +13,7 @@ class TaskType:
     description: auto
     due_date: auto
     favorite: auto
+    tags: list[TagType] = strawberry_django.field()
 
     @classmethod
     def get_queryset(cls, queryset, info):
