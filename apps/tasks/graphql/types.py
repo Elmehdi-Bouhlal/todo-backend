@@ -9,3 +9,14 @@ class TaskType:
     id: auto
     title: auto
     is_completed: auto
+    description: auto
+    due_date: auto
+    favorite: auto
+
+    @classmethod
+    def get_queryset(cls, queryset, info):
+        user = info.context.request.user
+        if not user.is_authenticated:
+            return queryset.none()
+
+        return queryset.filter(owner=user)

@@ -1,9 +1,9 @@
 import strawberry
 import strawberry_django
-
 from strawberry_django.permissions import IsAuthenticated
 
 from apps.tasks.selectors import get_tasks_for_user
+
 from .types import TaskType
 
 
