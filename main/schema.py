@@ -3,6 +3,7 @@ from strawberry_django.optimizer import DjangoOptimizerExtension
 
 from apps.lists.graphql.mutations import ListMutations
 from apps.lists.graphql.queries import ListQueries
+from apps.subtasks.graphql.mutations import SubtaskMutations
 from apps.tags.CraftQL.mutation import TagMutations
 from apps.tags.CraftQL.query import TagQueries
 from apps.tasks.graphql.mutations import TaskMutations
@@ -15,7 +16,7 @@ class Query(ListQueries, TagQueries, TaskQueries):
 
 
 @strawberry.type
-class Mutation(ListMutations, TagMutations, TaskMutations):
+class Mutation(ListMutations, SubtaskMutations, TagMutations, TaskMutations):
     pass
 
 
