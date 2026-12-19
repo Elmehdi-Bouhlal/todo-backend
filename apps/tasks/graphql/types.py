@@ -5,7 +5,7 @@ import strawberry_django
 from strawberry import auto
 
 from apps.subtasks.graphql.types import SubtaskType
-from apps.tags.CraftQL.type import TagType
+from apps.tags.graphql.type import TagType
 from apps.tasks.models import Task
 
 if TYPE_CHECKING:
