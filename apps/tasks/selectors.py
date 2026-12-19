@@ -29,8 +29,12 @@ def get_tasks_for_user(*, user):
     ).order_by("-created_at")
 
 
-def get_task_for_user(*, user, task_id: int) -> Task:
+def get_task_for_user(*, user, task_id: int, for_update: bool = False) -> Task:
+    tasks = get_tasks_for_user(user=user)
+    if for_update:
+        tasks = tasks.select_for_update()
+
     try:
-        return get_tasks_for_user(user=user).get(pk=task_id)
+        return tasks.get(pk=task_id)
     except Task.DoesNotExist as error:
         raise ValidationError({"task_id": ["Task not found."]}) from error
