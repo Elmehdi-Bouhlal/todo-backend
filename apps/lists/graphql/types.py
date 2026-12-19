@@ -2,6 +2,7 @@ import strawberry_django
 from strawberry import auto
 
 from apps.lists.models import List
+from apps.tasks.graphql.filters import TaskFilters
 from apps.tasks.graphql.types import TaskType
 
 
@@ -12,5 +13,6 @@ class ListType:
     color: auto
 
     tasks: list[TaskType] = strawberry_django.field(
-        pagination=True
+        filters=TaskFilters,
+        pagination=True,
     )
